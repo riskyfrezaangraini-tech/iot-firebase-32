@@ -25,22 +25,20 @@
 #include <addons/RTDBHelper.h>
 
 // 1. KONFIGURASI WI-FI
-#define WIFI_SSID "NAMA_WIFI_ANDA"           // Ganti dengan SSID WiFi Anda
-#define WIFI_PASSWORD "PASSWORD_WIFI_ANDA"   // Ganti dengan Password WiFi Anda
+#define WIFI_SSID "angrainipoel"           // Menggunakan SSID Anda
+#define WIFI_PASSWORD "12345678"           // Menggunakan Password Wi-Fi Anda
 
 // 2. KONFIGURASI FIREBASE (Telah diselaraskan dengan aplikasi web Anda!)
 #define API_KEY "AIzaSyDuxOOxLd9Y4mnXagZSpxtBUyASGkXPsK4"
 #define DATABASE_URL "https://iot-firebase-32d3f-default-rtdb.asia-southeast1.firebasedatabase.app"
 
 // METODE AUTHENTIKASI FIREBASE:
-// Opsional: Anda dapat mengaktifkan 'Anonymous Sign-In' di Firebase Console Auth Tab,
-// atau membuat akun khusus (e.g. esp32@gmail.com) di tab Firebase Authentication.
-#define USER_EMAIL "USER_EMAIL_ANDA"         // Kosongkan jika menggunakan Aturan DB Publik / Anonim
-#define USER_PASSWORD "USER_PASSWORD_ANDA"   // Kosongkan jika menggunakan Aturan DB Publik / Anonim
+#define USER_EMAIL "angraini@gmail.com"    // Menggunakan Email akun Firebase Anda
+#define USER_PASSWORD "12345678"           // Menggunakan Password akun Firebase Anda
 
 // 3. KONFIGURASI PIN HARDWARE
 #define DHT_PIN 4        // Pin data sensor DHT (DHT11 / DHT22) terhubung ke GPIO 4
-#define DHT_TYPE DHT22   // Ganti ke DHT11 jika Anda menggunakan model DHT11
+#define DHT_TYPE DHT11  // Ganti ke DHT11 jika Anda menggunakan model DHT11
 
 #define RELAY_1_PIN 23   // Relay 1 terhubung ke GPIO 23
 #define RELAY_2_PIN 22   // Relay 2 terhubung ke GPIO 22
@@ -164,11 +162,11 @@ void setup() {
 
   // Sign In / Authentikasi Pengguna Firebase
   if (String(USER_EMAIL).length() > 0 && String(USER_PASSWORD).length() > 0) {
-    // 1. Menggunakan Auth Email & Password
+    // Menggunakan Auth Email & Password sesuai input Anda
     auth.user.email = USER_EMAIL;
     auth.user.password = USER_PASSWORD;
   } else {
-    // 2. Menggunakan Auth Anonim (Pastikan opsi Anonymous diaktifkan di Firebase Auth Console)
+    // Jika kosong, gunakan metode pendaftaran bawaan (Anonim)
     config.signer.signup = true;
   }
 
@@ -218,7 +216,7 @@ void loop() {
       FirebaseJson json;
       json.set("temperature", t);
       json.set("humidity", h);
-      json.set("lastUpdate", String(millis() / 1000) + " detik runtime"); // Atau format dengan waktu NTP
+      json.set("lastUpdate", String(millis() / 1000) + " detik runtime");
 
       // Update node /sensor di Realtime Database
       if (Firebase.RTDB.updateNode(&fbdoWrite, sensorPath, &json)) {
@@ -227,7 +225,7 @@ void loop() {
         Serial.printf("Gagal mengirim data sensor: %s\n", fbdoWrite.errorReason().c_str());
       }
 
-      // Opsional: perbarui heartbeat lastSeen
+      // Perbarui heartbeat status keaktifan
       Firebase.RTDB.setString(&fbdoWrite, devicePath + "/lastSeen", "Aktif: " + String(millis() / 60000) + " menit");
     }
   }
